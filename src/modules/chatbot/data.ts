@@ -8,6 +8,7 @@ import { getPublicInfo } from "@/modules/site/data";
 import { answerForClinic, fillFaqAnswer } from "@/modules/site/faq-fill";
 import type { PublicInfo } from "@/modules/site/types";
 import { matchFaq, looksMedical, looksGreeting, type FaqMatch } from "./match";
+import { groupUnanswered, summarizeEvents, type UnansweredGroup } from "./stats";
 
 /**
  * دادهٔ چت‌بات (کار p1-15). منطق خواندن و نوشتن فقط این‌جاست (بخش ۴ CLAUDE.md).
@@ -82,8 +83,14 @@ export async function answerQuestion(
   channel: "site" | "telegram" | "bale" = "site",
   options: { previous?: string } = {},
 ): Promise<ChatAnswer> {
-  if (looksMedical(question)) return { kind: "medical" };
-  if (looksGreeting(question)) return { kind: "greeting" };
+  if (looksMedical(question)) {
+    await logChatbotEvent(question, channel, "medical");
+    return { kind: "medical" };
+  }
+  if (looksGreeting(question)) {
+    await logChatbotEvent(question, channel, "greeting");
+    return { kind: "greeting" };
+  }
 
   const info = await loadPublicInfo();
   const items = info?.faqItems ?? [];
@@ -91,6 +98,12 @@ export async function answerQuestion(
   // پرسشی که نام یک مطب را دارد، پاسخ دقیق همان مطب را می‌گیرد: نشانی، راه رسیدن و زمان حضور.
   const clinicAnswer = info ? answerForClinic(question, info) : null;
   if (clinicAnswer) {
+    await logChatbotEvent(
+      question,
+      channel,
+      "answered",
+      `${clinicAnswer.clinic.name} — نشانی و زمان‌های حضور`,
+    );
     return {
       kind: "answers",
       matches: [
@@ -109,9 +122,16 @@ export async function answerQuestion(
     matches = matchFaq(`${options.previous} ${question}`, items);
   }
 
-  if (matches.length > 0) return { kind: "answers", matches: fillMatches(matches, info) };
+  if (matches.length > 0) {
+    await logChatbotEvent(question, channel, "answered", matches[0].item.question);
+    return { kind: "answers", matches: fillMatches(matches, info) };
+  }
 
-  await logUnanswered(question, channel);
+  // رویداد برای سنجش + صف بی‌پاسخ برای رسیدگی؛ هردو مستقل از هم ثبت می‌شوند.
+  await Promise.all([
+    logUnanswered(question, channel),
+    logChatbotEvent(question, channel, "none"),
+  ]);
   return { kind: "none" };
 }
 
@@ -152,6 +172,9 @@ export type UnansweredRow = {
   question: string;
   channel: string;
   createdAt: string;
+  /** زمان اضافه‌شدن به پرسش‌های پرتکرار؛ null یعنی هنوز بی‌پاسخ */
+  resolvedAt: string | null;
+  faqItemId: string | null;
 };
 
 export type UnansweredPage = {
@@ -166,14 +189,19 @@ export type UnansweredPage = {
  * با نشست خود پزشک یا منشی خوانده می‌شود تا RLS نقش را واقعاً بررسی کند؛ قاعدهٔ
  * chatbot_unanswered_staff_read برای هر دو نقش مشاهده می‌دهد.
  */
-export async function listUnanswered(page = 1): Promise<UnansweredPage> {
+export async function listUnanswered(
+  page = 1,
+  options: { includeResolved?: boolean } = {},
+): Promise<UnansweredPage> {
   const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
   const from = (safePage - 1) * PAGE_SIZE;
 
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("chatbot_unanswered")
-    .select("id, question, channel, created_at")
+    .select("id, question, channel, created_at, resolved_at, faq_item_id");
+  if (!options.includeResolved) query = query.is("resolved_at", null);
+  const { data, error } = await query
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE); // یک ردیف اضافه می‌خوانیم تا بدانیم صفحهٔ بعد هست یا نه
 
@@ -184,7 +212,74 @@ export async function listUnanswered(page = 1): Promise<UnansweredPage> {
     question: row.question,
     channel: row.channel,
     createdAt: row.created_at,
+    resolvedAt: row.resolved_at,
+    faqItemId: row.faq_item_id,
   }));
 
   return { rows, nextPage: data.length > PAGE_SIZE ? safePage + 1 : null };
+}
+
+/**
+ * ثبت رویداد برای سنجش عملکرد. مثل logUnanswered از کلاینت بی‌نشست و تابع
+ * سقف‌دار پایگاه داده می‌رود؛ شکستش نباید پاسخ کاربر را خراب کند.
+ */
+export async function logChatbotEvent(
+  question: string,
+  channel: "site" | "telegram" | "bale",
+  outcome: "answered" | "greeting" | "medical" | "none",
+  matchedQuestion?: string,
+): Promise<void> {
+  const text = question.trim().slice(0, MAX_QUESTION_LENGTH);
+  if (!text) return;
+  const supabase = anonClient();
+  if (!supabase) return;
+  try {
+    await supabase.rpc("log_chatbot_event", {
+      p_question: text,
+      p_channel: channel,
+      p_outcome: outcome,
+      p_matched: matchedQuestion?.slice(0, MAX_QUESTION_LENGTH) ?? null,
+    });
+  } catch {
+    // سنجش، مسیر اصلی نیست؛ خطای آن لاگ یا پیام کاربر نمی‌خواهد.
+  }
+}
+
+export type ChatbotStats = {
+  days: number;
+  total: number;
+  answered: number;
+  unanswered: number;
+  offTopic: number;
+  answerRate: number | null;
+  /** پرسش‌هایی که هنوز در صف رسیدگی‌اند (کل، نه فقط بازه) */
+  openUnanswered: number;
+  topUnanswered: UnansweredGroup[];
+};
+
+/** عملکرد چت‌بات در بازهٔ اخیر، برای کارت بالای صفحهٔ بی‌پاسخ‌ها */
+export async function chatbotStats(days = 30): Promise<ChatbotStats> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  const supabase = await createClient();
+  const [events, open, recent] = await Promise.all([
+    supabase.from("chatbot_events").select("outcome, question").gte("created_at", since).limit(5000),
+    supabase
+      .from("chatbot_unanswered")
+      .select("id", { count: "exact", head: true })
+      .is("resolved_at", null),
+    supabase
+      .from("chatbot_unanswered")
+      .select("question")
+      .is("resolved_at", null)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  return {
+    days,
+    ...summarizeEvents(events.data ?? []),
+    openUnanswered: open.count ?? 0,
+    topUnanswered: groupUnanswered((recent.data ?? []).map((row) => row.question)),
+  };
 }

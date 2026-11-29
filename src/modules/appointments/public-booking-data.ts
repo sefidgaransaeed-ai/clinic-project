@@ -45,12 +45,12 @@ export async function fetchSlots(dateKey: string): Promise<PublicClinicSlots[] |
   }
 }
 
-export type InsertRequestResult = { ok: true } | { ok: false; error: RequestErrorLike };
+export type InsertRequestResult = { ok: true; id: string } | { ok: false; error: RequestErrorLike };
 
 /** `request_appointment` مطب را خودش از روی روز پر می‌کند و محدودیت نرخ را اجبار می‌کند. */
 export async function insertRequest(values: PublicRequestValues): Promise<InsertRequestResult> {
   try {
-    const { error } = await createPublicClient().rpc("request_appointment", {
+    const { data, error } = await createPublicClient().rpc("request_appointment", {
       p_name: values.fullName,
       p_mobile: values.contactMobile,
       p_national_id: values.nationalId,
@@ -64,7 +64,8 @@ export async function insertRequest(values: PublicRequestValues): Promise<Insert
       }
       return { ok: false, error };
     }
-    return { ok: true };
+    // تابع شناسهٔ نوبت را برمی‌گرداند؛ اعلان به مطب با همین شناسه جزئیات را می‌خواند.
+    return { ok: true, id: data ?? "" };
   } catch (error) {
     console.error("[nobat] request_appointment threw", error instanceof Error ? error.message : "");
     return { ok: false, error: {} };

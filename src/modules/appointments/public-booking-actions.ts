@@ -1,5 +1,8 @@
 "use server";
 
+import { after } from "next/server";
+
+import { notifyStaffNewRequest } from "@/modules/notifications/staff-alert";
 import { fetchSlots, insertRequest } from "./public-booking-data";
 import { isRealDateKey } from "./public-booking-days";
 import { mapRequestError } from "./public-booking-errors";
@@ -32,6 +35,9 @@ export async function submitPublicRequest(input: unknown): Promise<SubmitRequest
 
   const result = await insertRequest(validation.values);
   if (result.ok) {
+    // اعلان به مطب پس از پاسخ به مراجع اجرا می‌شود تا ثبت نوبت منتظر شبکهٔ پیام‌رسان
+    // یا ایمیل نماند و خطای اعلان هیچ‌وقت ثبت نوبت را خراب نکند.
+    after(() => notifyStaffNewRequest(result.id));
     return { ok: true };
   }
 
