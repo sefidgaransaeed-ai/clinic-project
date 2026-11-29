@@ -83,5 +83,14 @@ export async function getLinkCandidates(days = 7): Promise<LinkCandidate[]> {
 export async function createSurveyToken(appointmentId: string): Promise<string | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_survey_link", { p_appointment_id: appointmentId });
+  if (error) {
+    // متن تابع به کاربر می‌رسد ولی برای بررسی، کد و پیام سرور هم ثبت می‌شود.
+    console.error(
+      "create_survey_link failed",
+      error.code ?? "",
+      error.message ?? "",
+      error.details ?? "",
+    );
+  }
   return error || !data ? null : data;
 }
