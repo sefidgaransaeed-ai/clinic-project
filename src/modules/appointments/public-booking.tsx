@@ -44,7 +44,7 @@ const inputClass =
 
 /** همان ظاهر فهرست‌های تاریخ تولد در پنل (appointments-ui.tsx)، با کمی فضای کمتر چون سه‌تایی کنار هم می‌نشینند. */
 const dateSelectClass =
-  "min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base sm:px-2 font-normal outline-none transition focus:border-sky-600 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
+  "min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2 text-base font-normal outline-none transition focus:border-sky-600 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
 
 /** رقم فارسی بدون جداکنندهٔ هزارگان؛ «۱۴۰۵» نه «۱٬۴۰۵». */
 const persianNumber = new Intl.NumberFormat("fa-IR", { useGrouping: false });
@@ -76,6 +76,7 @@ function TextField({
   onChange,
   error,
   inputMode,
+  hint,
 }: {
   name: PublicBookingField;
   label: string;
@@ -83,8 +84,11 @@ function TextField({
   onChange: (value: string) => void;
   error?: string;
   inputMode?: "numeric";
+  hint?: string;
 }) {
   const id = fieldId(name);
+  // فیلد هم خطا و هم راهنما می‌تواند داشته باشد؛ صفحه‌خوان هر دو را می‌خواند.
+  const described = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
   return (
     <div>
       <label htmlFor={id} className="block text-base font-bold text-slate-800">
@@ -97,9 +101,14 @@ function TextField({
         inputMode={inputMode}
         autoComplete="off"
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, error)}
+        aria-describedby={described}
         className={inputClass}
       />
+      {hint ? (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-slate-600">
+          {hint}
+        </p>
+      ) : null}
       <FieldError id={id} error={error} />
     </div>
   );
@@ -325,6 +334,7 @@ export function PublicBooking({ info }: { info: PublicBookingInfo }) {
           clearError("nationalId");
         }}
         error={errors.nationalId}
+        hint={messages.nationalIdHint}
         inputMode="numeric"
       />
       <TextField
@@ -373,7 +383,7 @@ export function PublicBooking({ info }: { info: PublicBookingInfo }) {
         <p id={`${fieldId("dateKey")}-label`} className="text-base font-bold text-slate-800">
           {messages.labels.day}
         </p>
-        <div dir="rtl" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)]">
+        <div dir="rtl" className="mt-2 grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)]">
           <select
             id={fieldId("dateKey")}
             aria-label={messages.dateParts.day}
@@ -382,7 +392,7 @@ export function PublicBooking({ info }: { info: PublicBookingInfo }) {
             onChange={(event) => changeDatePart("day", event.target.value)}
             aria-invalid={dateError ? true : undefined}
             aria-describedby={describedBy(fieldId("dateKey"), dateError)}
-            className={`${dateSelectClass} col-span-2 sm:col-span-1`}
+            className={dateSelectClass}
           >
             <option value="">{messages.dateParts.day}</option>
             {monthDays.map((item) => {

@@ -58,6 +58,7 @@ import {
 } from "./manual-slots";
 import { getSuggestedContactMobile, searchPatients, suggestPatients } from "./panel-patient-search";
 import { PatientNameCombobox } from "./patient-name-combobox";
+import { formatPhone } from "@/modules/site/format";
 import {
   GENDER_OPTIONS,
   getBirthDayCount,
@@ -362,8 +363,8 @@ function DayAppointmentsView({ initialSnapshot }: { initialSnapshot: PanelSnapsh
                           <h3 className="truncate font-bold text-slate-900">{appointment.requester_name}</h3>
                           <StatusBadge status={appointment.status} cancelReason={appointment.cancel_reason} />
                         </div>
-                        <p className="mt-1 text-sm text-slate-600" dir="ltr">
-                          {appointment.requester_mobile}
+                        <p className="mt-1 text-sm text-slate-600">
+                          {formatPhone(appointment.requester_mobile)}
                         </p>
                         {appointment.note ? <p className="mt-2 text-sm text-slate-500">{appointment.note}</p> : null}
                       </div>
@@ -1180,8 +1181,8 @@ function AppointmentSearchResults({ results, onSelect }: { results: AppointmentW
                     {sourceLabels[appointment.source]}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-slate-600" dir="ltr">
-                  {appointment.patient?.mobile ?? appointment.requester_mobile}
+                <p className="mt-1 text-sm text-slate-600">
+                  {formatPhone(appointment.patient?.mobile ?? appointment.requester_mobile)}
                 </p>
               </div>
               <p className="text-sm font-medium text-slate-700">
@@ -1285,6 +1286,9 @@ export function WeeklyAppointmentsView({ initialSnapshot }: { initialSnapshot: P
                 <>
                   <span>{formatJalaliDayLabel(dateKey)}</span>
                   <span lang="en" dir="ltr" className="text-sm font-medium leading-5">{formatGregorianDayLabel(dateKey)}</span>
+                  {dateKey === snapshot.today ? (
+                    <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-900">امروز</span>
+                  ) : null}
                 </>
               );
 
