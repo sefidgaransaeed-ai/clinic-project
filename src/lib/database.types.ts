@@ -146,11 +146,13 @@ export type Database = {
           },
         ];
       };
-      chatbot_unanswered: {
+      chatbot_events: {
         Row: {
           channel: string;
           created_at: string;
           id: string;
+          matched_question: string | null;
+          outcome: string;
           question: string;
         };
         ComputedFields: never;
@@ -158,13 +160,45 @@ export type Database = {
           channel: string;
           created_at?: string;
           id?: string;
+          matched_question?: string | null;
+          outcome: string;
           question: string;
         };
         Update: {
           channel?: string;
           created_at?: string;
           id?: string;
+          matched_question?: string | null;
+          outcome?: string;
           question?: string;
+        };
+        Relationships: [];
+      };
+      chatbot_unanswered: {
+        Row: {
+          channel: string;
+          created_at: string;
+          faq_item_id: string | null;
+          id: string;
+          question: string;
+          resolved_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel: string;
+          created_at?: string;
+          faq_item_id?: string | null;
+          id?: string;
+          question: string;
+          resolved_at?: string | null;
+        };
+        Update: {
+          channel?: string;
+          created_at?: string;
+          faq_item_id?: string | null;
+          id?: string;
+          question?: string;
+          resolved_at?: string | null;
         };
         Relationships: [];
       };
@@ -642,6 +676,15 @@ export type Database = {
       };
       is_doctor: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
+      log_chatbot_event: {
+        Args: {
+          p_channel: string;
+          p_matched?: string | null;
+          p_outcome: string;
+          p_question: string;
+        };
+        Returns: boolean;
+      };
       log_unanswered_question: {
         Args: { p_channel: string; p_question: string };
         Returns: boolean;
