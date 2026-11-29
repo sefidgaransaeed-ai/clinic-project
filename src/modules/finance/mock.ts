@@ -62,6 +62,7 @@ export function buildMockFinanceData(now: Date): FinanceData {
     fullName,
     // دو نفر شمارهٔ شخصی ندارند (تصمیم M-1)
     mobile: index % 6 === 5 ? null : `0912000${String(index + 1).padStart(4, "0")}`,
+    nationalId: `00100000${String(index + 1).padStart(2, "0")}`,
     insuranceTypeId: insuranceTypes[index % insuranceTypes.length].id,
   }));
 

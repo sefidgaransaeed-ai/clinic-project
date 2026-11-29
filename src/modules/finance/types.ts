@@ -25,6 +25,8 @@ export type Patient = {
   id: string;
   fullName: string;
   mobile: string | null;
+  /** برای تطبیق فایل اکسل؛ ممکن است در پروندهٔ قدیمی خالی باشد */
+  nationalId: string | null;
   insuranceTypeId: string | null;
 };
 
