@@ -22,8 +22,9 @@ const info: PublicInfo = {
 const empty: PublicInfo = { siteInfo: {}, clinics: [], workingHours: [], faqItems: [], closures: [] };
 
 describe("fillFaqAnswer", () => {
-  it("شمارهٔ تلفن را با رقم فارسی می‌گذارد", () => {
-    expect(fillFaqAnswer("تماس: {{phone}}", info)).toBe("تماس: ۰۹۳۸-۰۰۰-۰۰۰۰");
+  it("شمارهٔ تلفن را با رقم فارسی و جداشدهٔ دوجهته می‌گذارد", () => {
+    // نشانه‌های LRI/PDI نامرئی‌اند و نمی‌گذارند راست‌چینی گروه‌های رقم را برعکس کند.
+    expect(fillFaqAnswer("تماس: {{phone}}", info)).toBe("تماس: \u2066۰۹۳۸-۰۰۰-۰۰۰۰\u2069");
   });
 
   it("ساعت کاری هر مطب را با روزها می‌گذارد", () => {
