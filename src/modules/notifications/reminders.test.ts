@@ -265,8 +265,17 @@ describe("buildReminders — متن پیام", () => {
     expect(text).toMatch(/^یادآوری نوبت/);
     expect(text).toContain("۱۲ آبان ۱۴۰۵");
     expect(text).toContain("۱۱:۳۰");
-    expect(text).toContain(`مطب: ${CLINIC.name}`);
+    // «مطب» عنوان سطر است؛ نامی که خودش با «مطب » شروع می‌شود نباید تکرار شود.
+    expect(text).toContain("مطب: نمونه");
+    expect(text).not.toContain("مطب: مطب");
     expect(text).toContain(`نشانی: ${CLINIC.address}`);
+  });
+
+  it("نام مطبی که با «مطب» شروع نمی‌شود دست‌نخورده می‌ماند", () => {
+    const [reminder] = run({
+      appointments: [appointment({ clinic: { name: "کلینیک نمونه", address: "نشانی نمونه" } })],
+    });
+    expect(reminder.text).toContain("مطب: کلینیک نمونه");
   });
 
   it("بدون مطب، سطرهای مطب نمی‌آید", () => {
