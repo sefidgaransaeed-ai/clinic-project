@@ -51,6 +51,21 @@
 ### برای خانم مریم
 
 در `appointments-ui.tsx` فقط متن خانهٔ خالی و راهنمای رنگ عوض شد؛ کلیک، ثبت دستی و `aria-label` همان است.
+
+## ۹ آذر — پالت برند در نوبت و ثبت گروهی از اکسل (PR #110)
+
+- **پالت نوبت:** کلاس `appointments-theme` در `src/modules/appointments/theme.css` متغیرهای sky/slate/amber را به رنگ‌های برندگاید نگاشت می‌کند؛ روی `/nobat` و پنل نوبت‌ها اعمال شد. سبز/قرمز وضعیت‌ها دست نخورده.
+- **ثبت گروهی از اکسل:** در `/panel/payments`؛ آپلود xlsx/xls/csv، شناسایی ستون با سرستون، تطبیق مراجع (کد ملی ← موبایل ← نام)، هشدار تکراری، پیش‌نمایش و ثبت بعد از تأیید با همان action. «دانلود قالب فایل» هم هست.
+- **بستهٔ تازه:** `xlsx@0.18.5` به package.json اضافه شد (با تأیید پزشک).
+- `Patient` در ماژول مالی فیلد `nationalId` گرفت و از `patients` خوانده می‌شود.
+
+### برای خانم هستی
+
+در مالی: `components/payment-import.tsx` (رابط)، `payment-import-parse.ts` (منطق + ۱۲ آزمون) و افزودن `PaymentImport` به `payments-screen.tsx`. `types.ts` و `db.ts` فقط فیلد `nationalId` گرفتند. در `package.json` بستهٔ `xlsx` اضافه شده.
+
+### برای خانم مریم
+
+در `appointments-ui.tsx` فقط کلاس `appointments-theme` به ریشه اضافه شد و رنگ سرصفحه به سرمه‌ای برند تغییر کرد؛ هیچ کلاس ساختاری یا منطقی عوض نشد. `src/app/panel/today/page.tsx` و `panel/appointments/page.tsx` یک import CSS گرفتند.
 ## ۶ آذر (۲) — پاسخ‌های پرتکرار با لینک
 
 **آخرین به‌روزرسانی: ۶ آذر ۱۴۰۵ / ۲۷ نوامبر ۲۰۲۶**
