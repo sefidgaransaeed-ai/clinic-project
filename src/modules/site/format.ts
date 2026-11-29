@@ -24,12 +24,21 @@ export function formatTime(time: string): string {
   return toPersianDigits(time.slice(0, 5));
 }
 
-/** "02100000000" → "۰۲۱-۰۰۰۰۰۰۰۰" — داخل یک span با dir="ltr" نمایش داده شود */
+/**
+ * نشانه‌های جداسازی دوجهته (LRI/PDI). در متن راست‌چین، خط تیرهٔ بین گروه‌های رقم یک
+ * «کاراکتر بی‌جهت» است و مرورگر گروه‌ها را برعکس می‌چیند: «۰۹۳۸-۶۹۲-۵۶۰۱» به شکل
+ * «۵۶۰۱-۶۹۲-۰۹۳۸» دیده می‌شد. این نشانه‌ها نامرئی‌اند و شماره را از متن پیرامون جدا
+ * می‌کنند تا هر جا نمایش داده شود، از چپ به راست خوانده شود (سایت، چت‌بات، تلگرام).
+ */
+const LTR_ISOLATE = "\u2066";
+const LTR_POP = "\u2069";
+
+/** "02100000000" → "۰۲۱-۰۰۰۰۰۰۰۰" — جداشدهٔ دوجهته، تا راست‌چینی ترتیبش را نشکند */
 export function formatPhone(phone: string): string {
   const grouped = phone.startsWith("09")
     ? `${phone.slice(0, 4)}-${phone.slice(4, 7)}-${phone.slice(7)}`
     : `${phone.slice(0, 3)}-${phone.slice(3)}`;
-  return toPersianDigits(grouped);
+  return `${LTR_ISOLATE}${toPersianDigits(grouped)}${LTR_POP}`;
 }
 
 export function phoneHref(phone: string): string {
