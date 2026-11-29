@@ -155,6 +155,32 @@ export function suggestAppointment(
   return candidates.sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null;
 }
 
+/**
+ * نوبت‌های امروز که وضعیتشان قابل پرداخت است و پرداختِ معتبری رویشان نیست؛ به ترتیب ساعت.
+ * «صف پرداخت امروز» از همین استفاده می‌کند؛ پرداخت معکوس‌شده یعنی نوبت هنوز پرداخت‌نشده است.
+ */
+export function pendingPaymentAppointments(
+  appointments: Appointment[],
+  payments: Payment[],
+  now: Date,
+): Appointment[] {
+  const today = tehranDayKey(now);
+  const reversals = reversalsByOriginal(payments);
+  const paid = new Set(
+    payments
+      .filter((payment) => payment.amountToman > 0 && !reversals.has(payment.id))
+      .map((payment) => payment.appointmentId),
+  );
+  return appointments
+    .filter(
+      (appointment) =>
+        PAYABLE_STATUSES.includes(appointment.status) &&
+        tehranDayKey(appointment.startsAt) === today &&
+        !paid.has(appointment.id),
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
 // ---------------------------------------------------------------------------
 // فیلترهای فهرست — فقط برای پزشک (منشی بازهٔ تاریخ ندارد)
 

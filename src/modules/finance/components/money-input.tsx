@@ -12,10 +12,13 @@ export function MoneyInput({
   value,
   onChange,
   error,
+  compact = false,
 }: {
   value: number | null;
   onChange: (amountToman: number | null) => void;
   error?: string;
+  /** در صف پرداخت هر ردیف کوتاه است؛ برچسب و «به حروف» حذف می‌شود */
+  compact?: boolean;
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -23,9 +26,11 @@ export function MoneyInput({
 
   return (
     <div>
-      <label htmlFor={id} className={label}>
-        مبلغ
-      </label>
+      {compact ? null : (
+        <label htmlFor={id} className={label}>
+          مبلغ
+        </label>
+      )}
       <div className="relative">
         <input
           id={id}
@@ -34,8 +39,9 @@ export function MoneyInput({
           dir="ltr"
           autoComplete="off"
           placeholder="۰"
+          aria-label={compact ? "مبلغ" : undefined}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : hintId}
+          aria-describedby={error ? errorId : compact ? undefined : hintId}
           // عدد راست‌چین و واژهٔ «تومان» سمت چپ کادر؛ کادر ltr است، پس جهت‌ها فیزیکی‌اند
           className={`${field} pr-3 pl-16 text-right text-lg font-bold`}
           value={value ? formatAmount(value) : ""}
@@ -49,7 +55,7 @@ export function MoneyInput({
         <p id={errorId} className={fieldError}>
           {error}
         </p>
-      ) : (
+      ) : compact ? null : (
         // مثل روی چک، مبلغ به حروف هم نوشته می‌شود تا صفر کم یا زیاد پیش از ثبت دیده شود
         <p id={hintId} className={value ? "mt-2 border-s-2 border-(--fin-orange) ps-2.5 text-sm font-bold text-(--fin-navy)" : fieldHint}>
           {value ? (

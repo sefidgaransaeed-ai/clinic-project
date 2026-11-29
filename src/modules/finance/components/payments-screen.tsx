@@ -15,6 +15,7 @@ import { tehranDayKey } from "../dates";
 import type { FinanceData, Payment, Role } from "../types";
 import { PaymentFiltersBar } from "./payment-filters";
 import { PaymentForm, type SubmitOutcome } from "./payment-form";
+import { PaymentQueue } from "./payment-queue";
 import { PaymentsList, type Lookups } from "./payments-list";
 import { ReverseDialog } from "./reverse-dialog";
 import { card } from "./styles";
@@ -143,6 +144,15 @@ export function PaymentsScreen({
         reversals={reversals}
         lookups={lookups}
         freshId={freshId}
+      />
+
+      <PaymentQueue
+        now={now}
+        appointments={data.appointments}
+        patients={data.patients}
+        payments={allPayments}
+        paymentMethods={data.paymentMethods}
+        onSubmit={register}
       />
 
       <p role="status" aria-live="polite" className="empty:hidden rounded-xl bg-(--fin-green-soft) px-4 py-3 font-bold text-(--fin-green)">

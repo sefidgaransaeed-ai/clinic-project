@@ -77,5 +77,7 @@ export async function getWorkingHours(): Promise<WorkingHours[]> {
 }
 
 function withDefaultLogo(info: PublicInfo): PublicInfo {
-  return { ...info, siteInfo: { logo_url: DEFAULT_LOGO, ...info.siteInfo } };
+  // لوگوی پیش‌فرض فقط وقتی می‌آید که نشانی در پایگاه داده خالی باشد. پیش‌تر spread بعدی
+  // مقدار خالیِ ردیف را روی پیش‌فرض می‌گذاشت و سرصفحه قاب نقطه‌چین خالی نشان می‌داد.
+  return { ...info, siteInfo: { ...info.siteInfo, logo_url: info.siteInfo.logo_url || DEFAULT_LOGO } };
 }

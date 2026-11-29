@@ -1260,6 +1260,11 @@ export function WeeklyAppointmentsView({ initialSnapshot }: { initialSnapshot: P
         </div>
 
         <Notice message={notice} />
+        <p className="mt-3 hidden flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 md:flex">
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-white ring-1 ring-slate-300" /> خالی: قابل ثبت نوبت</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-sky-50 ring-1 ring-sky-200" /> نوبت ثبت‌شده</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-slate-200" /> تعطیل یا بیرون از ساعت کاری</span>
+        </p>
 
         <div className="mt-4 grid gap-3 md:hidden">
           <label htmlFor="mobile-calendar-day" className="text-base font-bold text-slate-800">روز</label>
@@ -1504,8 +1509,12 @@ function CalendarSlot({
   }
 
   return (
-    <button type="button" onClick={() => onSelectSlot({ dateKey, time })} aria-label={`ثبت نوبت دستی در ${formatJalaliShortDate(dateKey)} ساعت ${time}`} className={`${mobile ? "flex-1" : "border-b border-l border-slate-100"} min-h-12 text-base font-medium transition focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${selected ? "bg-sky-700 font-bold text-white focus-visible:outline-white" : "bg-white text-slate-400 hover:bg-sky-100 hover:text-sky-900 focus-visible:outline-sky-600"}`}>
-      باز
+    <button type="button" onClick={() => onSelectSlot({ dateKey, time })} aria-label={`ثبت نوبت دستی در ${formatJalaliShortDate(dateKey)} ساعت ${time}`} className={`${mobile ? "flex-1" : "border-b border-l border-slate-100"} min-h-12 text-base group font-medium transition focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${selected ? "bg-sky-700 font-bold text-white focus-visible:outline-white" : "bg-white text-slate-400 hover:bg-sky-100 hover:text-sky-900 focus-visible:outline-sky-600"}`}>
+      {mobile ? (
+        "باز"
+      ) : (
+        <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">+ ثبت</span>
+      )}
     </button>
   );
 }
