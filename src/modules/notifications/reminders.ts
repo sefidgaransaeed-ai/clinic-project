@@ -70,8 +70,9 @@ export function tomorrowTehranRange(now: Date): { from: string; to: string } {
 function reminderText(startsAt: Date, clinic: ReminderClinic | null): string {
   const head =
     "یادآوری نوبت\n" + `نوبت شما فردا است: ${formatJalaliDateTime(startsAt)}`;
+  // نام مطب‌ها خودشان با «مطب » شروع می‌شوند؛ بدون این کار «مطب: مطب مرزداران» دیده می‌شد.
   return clinic
-    ? `${head}\n\nمطب: ${clinic.name}\nنشانی: ${clinic.address}`
+    ? `${head}\n\nمطب: ${clinic.name.replace(/^مطب\s+/, "")}\nنشانی: ${clinic.address}`
     : head;
 }
 
