@@ -26,7 +26,14 @@ export default async function NobatPage() {
       <header className="bg-[#262261] text-white">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4 sm:px-6">
           <span className="min-w-0 truncate text-sm font-bold">
-            {doctor ? `${doctor.name} · ${doctor.title}` : "مطب طب فیزیکی و توان‌بخشی"}
+            {doctor ? (
+              <>
+                <span className="sm:hidden">{doctor.name}</span>
+                <span className="hidden sm:inline">{`${doctor.name} · ${doctor.title}`}</span>
+              </>
+            ) : (
+              "مطب طب فیزیکی و توان‌بخشی"
+            )}
           </span>
           <Link
             href="/"
