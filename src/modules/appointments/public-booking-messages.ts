@@ -19,6 +19,7 @@ export const PUBLIC_BOOKING_MESSAGES = {
   forSelfLegend: "این نوبت برای کیست؟",
   forSelfOptions: { self: "برای خودم", other: "برای شخص دیگری" },
   forSelfHint: "نام و کد ملی بالا را برای کسی بنویسید که نوبت برای اوست.",
+  nationalIdHint: "کد ملی ۱۰ رقمی است و برای شناسایی پروندهٔ بیمار لازم است.",
   forSelfEmpty: "مشخص کنید نوبت برای خودتان است یا شخص دیگری.",
   /** نام هر یک از سه فهرست تاریخ برای صفحه‌خوان و گزینهٔ خالیِ «روز». */
   dateParts: { day: "روز", month: "ماه", year: "سال" },

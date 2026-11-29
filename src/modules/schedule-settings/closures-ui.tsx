@@ -2,11 +2,12 @@
 
 import { useActionState, useState } from "react";
 
-import { formatJalaliShortDate } from "../appointments/date";
+import { JALALI_MONTH_NAMES, formatJalaliShortDate, getTehranDateKey, gregorianToJalali, jalaliMonthLength, jalaliToGregorian } from "../appointments/date";
+import { toPersianDigits } from "@/lib/format";
 import { cancelClosureAction, createClosureAction, reactivateClosureAction } from "./actions";
 import { ScheduleConfirmationNotice } from "./schedule-confirmation-ui";
 import type { ClosureEntry, WorkingHoursActionState } from "./types";
-import { CLOSURE_REASON_MAX_LENGTH, isValidGregorianDate } from "./validation";
+import { CLOSURE_REASON_MAX_LENGTH } from "./validation";
 
 /**
  * فرم‌های تعطیلی (سمت مرورگر). کنترل دسترسی اینجا نیست: هر action خودش `requireRole(["doctor"])` دارد
@@ -51,33 +52,88 @@ function FormMessages({ state, successText }: { state: WorkingHoursActionState; 
 /** ثبت تعطیلیِ تازه. تاریخ همان `YYYY-MM-DD` میلادیِ ورودی تاریخ مرورگر است؛ نمایش شمسی در فهرست می‌آید. */
 export function CreateClosureForm() {
   const [state, formAction, isPending] = useActionState(createClosureAction, initialState);
-  const [date, setDate] = useState("");
+  // تاریخ با سه فهرست شمسی گرفته می‌شود، نه type="date" مرورگر: آن فیلد mm/dd/yyyy انگلیسی
+  // و تقویم میلادی نشان می‌داد، خلاف قاعدهٔ « رابط فارسی و راست‌چین».
+  const [year, setYear] = useState("");
+  const [month, setMonth] = useState("");
+  const [day, setDay] = useState("");
   // کنترل‌شده: بعد از ارسال اول (هشدار) React مقدار فیلد کنترل‌نشده را پاک می‌کرد و دکمهٔ «تأیید می‌کنم»
   // با اعتبارسنجی مرورگر («این فیلد را پر کنید») متوقف می‌شد.
   const [reason, setReason] = useState("");
-  // تاریخ انتخاب‌شده را همان لحظه شمسی و با روز هفته نشان می‌دهیم تا پزشک اشتباهی تاریخ نزند.
-  const jalaliDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && isValidGregorianDate(date) ? formatJalaliShortDate(date) : null;
+  const todayJalali = gregorianToJalali(getTehranDateKey(new Date()));
+  const years = Array.from({ length: 3 }, (_, index) => todayJalali.year + index);
+  const maxDay = month ? jalaliMonthLength(Number(year || todayJalali.year), Number(month)) : 31;
+  // تاریخ میلادی همان چیزی است که action و پایگاه داده می‌خواهند؛ محاسبه‌اش این‌جاست.
+  const date =
+    year !== "" && month !== "" && day !== ""
+      ? (jalaliToGregorian(Number(year), Number(month), Number(day)) ?? "")
+      : "";
+  const jalaliDate = date ? formatJalaliShortDate(date) : null;
+
+  function changeMonth(value: string) {
+    setMonth(value);
+    if (value && day) {
+      const length = jalaliMonthLength(Number(year || todayJalali.year), Number(value));
+      if (Number(day) > length) setDay(String(length));
+    }
+  }
+
+  const selectClass = `${inputClass} min-w-0`;
 
   return (
     <form action={formAction} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="min-w-0 space-y-1">
-          <label htmlFor="closure-date" className="block text-xs font-medium">
+          <p id="closure-date-label" className="block text-xs font-medium">
             تاریخ تعطیلی
-          </label>
-          <input
-            id="closure-date"
-            name="closureDate"
-            type="date"
-            required
-            dir="ltr"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            aria-describedby="closure-date-jalali"
-            className={inputClass}
-          />
+          </p>
+          <div role="group" aria-labelledby="closure-date-label" className="grid grid-cols-3 gap-1.5">
+            <select
+              aria-label="روز"
+              value={day}
+              onChange={(event) => setDay(event.target.value)}
+              aria-describedby="closure-date-jalali"
+              className={selectClass}
+            >
+              <option value="">روز</option>
+              {Array.from({ length: maxDay }, (_, index) => index + 1).map((item) => (
+                <option key={item} value={item}>
+                  {toPersianDigits(String(item))}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="ماه"
+              value={month}
+              onChange={(event) => changeMonth(event.target.value)}
+              aria-describedby="closure-date-jalali"
+              className={selectClass}
+            >
+              <option value="">ماه</option>
+              {JALALI_MONTH_NAMES.map((name, index) => (
+                <option key={name} value={index + 1}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="سال"
+              value={year}
+              onChange={(event) => setYear(event.target.value)}
+              aria-describedby="closure-date-jalali"
+              className={selectClass}
+            >
+              <option value="">سال</option>
+              {years.map((item) => (
+                <option key={item} value={item}>
+                  {toPersianDigits(String(item))}
+                </option>
+              ))}
+            </select>
+          </div>
+          <input type="hidden" name="closureDate" value={date} />
           <p id="closure-date-jalali" role="status" aria-live="polite" className="min-h-5 text-xs opacity-80">
-            {jalaliDate ? `روز انتخاب‌شده: ${jalaliDate}` : null}
+            {jalaliDate ? `روز انتخاب‌شده: ${jalaliDate}` : "روز، ماه و سال را انتخاب کنید."}
           </p>
         </div>
         <div className="min-w-0 space-y-1">
@@ -100,12 +156,13 @@ export function CreateClosureForm() {
       <FormMessages state={state} successText="تعطیلی ثبت شد." />
       {state.confirmation ? <ScheduleConfirmationNotice confirmation={state.confirmation} isPending={isPending} /> : null}
 
-      <button type="submit" disabled={isPending} className={primaryButtonClass}>
+      <button type="submit" disabled={isPending || date === ""} className={primaryButtonClass}>
         {isPending ? "در حال ثبت…" : "ثبت تعطیلی"}
       </button>
     </form>
   );
 }
+
 
 function CancelClosureButton({ id }: { id: string }) {
   const [state, formAction, isPending] = useActionState(cancelClosureAction, initialState);
