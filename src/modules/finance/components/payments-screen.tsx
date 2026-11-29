@@ -15,6 +15,7 @@ import { tehranDayKey } from "../dates";
 import type { FinanceData, Payment, Role } from "../types";
 import { PaymentFiltersBar } from "./payment-filters";
 import { PaymentForm, type SubmitOutcome } from "./payment-form";
+import { PaymentImport } from "./payment-import";
 import { PaymentQueue } from "./payment-queue";
 import { PaymentsList, type Lookups } from "./payments-list";
 import { ReverseDialog } from "./reverse-dialog";
@@ -149,6 +150,14 @@ export function PaymentsScreen({
       <PaymentQueue
         now={now}
         appointments={data.appointments}
+        patients={data.patients}
+        payments={allPayments}
+        paymentMethods={data.paymentMethods}
+        onSubmit={register}
+      />
+
+      <PaymentImport
+        now={now}
         patients={data.patients}
         payments={allPayments}
         paymentMethods={data.paymentMethods}

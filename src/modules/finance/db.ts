@@ -93,7 +93,7 @@ export async function getFinanceData(now: Date): Promise<FinanceData> {
     supabase.from("profiles").select("user_id, full_name, role"),
     readAll(
       (from, to) =>
-        supabase.from("patients").select("id, full_name, mobile, insurance_type_id").order("id").range(from, to),
+        supabase.from("patients").select("id, full_name, mobile, national_id, insurance_type_id").order("id").range(from, to),
       "فهرست مراجعان",
     ),
     supabase
@@ -128,6 +128,7 @@ export async function getFinanceData(now: Date): Promise<FinanceData> {
         id: row.id,
         fullName: row.full_name,
         mobile: row.mobile,
+        nationalId: row.national_id,
         insuranceTypeId: row.insurance_type_id,
       }),
     ),

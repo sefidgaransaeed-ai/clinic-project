@@ -175,10 +175,10 @@ export function PanelShell({
   ];
 
   return (
-    <main dir="rtl" className="min-h-screen bg-slate-50 px-4 py-6 text-right text-slate-900 sm:px-6 lg:px-8">
+    <main dir="rtl" className="appointments-theme min-h-screen bg-slate-50 px-4 py-6 text-right text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="rounded-3xl bg-slate-900 px-5 py-6 text-white shadow-sm sm:px-8">
-          <p className="text-base font-medium text-sky-200">پنل نوبت‌های مطب</p>
+        <header className="rounded-3xl bg-[#262261] px-5 py-6 text-white shadow-sm sm:px-8">
+          <p className="text-base font-medium text-[#fde5c8]">پنل نوبت‌های مطب</p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h1>

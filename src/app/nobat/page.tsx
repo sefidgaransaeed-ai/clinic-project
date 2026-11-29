@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PublicBookingLoader } from "@/modules/appointments/public-booking-loader";
 import { PUBLIC_BOOKING_MESSAGES } from "@/modules/appointments/public-booking-messages";
+import "@/modules/appointments/theme.css";
 import { doctorIdentity } from "@/modules/site/copy";
 import { getSiteInfo } from "@/modules/site/data";
 
@@ -22,7 +23,7 @@ export default async function NobatPage() {
   const doctor = doctorIdentity(siteInfo);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 text-right text-slate-900">
+    <div dir="rtl" className="appointments-theme min-h-screen bg-slate-50 text-right text-slate-900">
       <header className="bg-[#262261] text-white">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4 sm:px-6">
           <span className="min-w-0 truncate text-sm font-bold">

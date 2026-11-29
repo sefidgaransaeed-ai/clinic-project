@@ -1,0 +1,44 @@
+/*
+ * پالت بخش نوبت — همان رنگ‌های برندگاید که سایت عمومی و صفحه‌های مالی دارند.
+ *
+ * چرا این‌جا متغیرهای رنگ Tailwind بازنویسی می‌شوند: کلاس‌های صفحه (bg-sky-700،
+ * text-slate-600 و…) به `var(--color-sky-700)` و مانند آن تبدیل می‌شوند. با نگاشت
+ * همان متغیرها داخل این کلاس، همهٔ رنگ‌های آبی/خاکستری در محدودهٔ نوبت یک‌جا برندی
+ * می‌شوند؛ نه کلاس‌به‌کلاس، نه تغییری در ساختار. globals.css و B-01 دست نمی‌خورند.
+ *
+ * سبز (موفقیت) و قرمز (خطا) عمداً عوض نمی‌شوند تا معنای وضعیت‌ها حفظ شود.
+ * انتخابگر دوبار تکرار شده تا از `:root` تیلویند در ترتیب آبشاری مطمئن‌تر باشد.
+ */
+@layer base {
+  .appointments-theme.appointments-theme {
+    --color-sky-50: #f3f3f9;
+    --color-sky-100: #e9e9f4;
+    --color-sky-200: #d6d6e8;
+    --color-sky-300: #c4c4dc;
+    --color-sky-400: #8585b5;
+    --color-sky-500: #5c5ca6;
+    --color-sky-600: #404099;
+    --color-sky-700: #262261;
+    --color-sky-800: #262261;
+    --color-sky-900: #1d1a4d;
+    --color-sky-950: #14123a;
+
+    --color-slate-50: #f6f6f7;
+    --color-slate-100: #ededef;
+    --color-slate-200: #e6e7e8;
+    --color-slate-300: #d2d3d5;
+    --color-slate-400: #9a9b9d;
+    --color-slate-500: #5f6062;
+    --color-slate-600: #5f6062;
+    --color-slate-700: #3c3d40;
+    --color-slate-800: #2b2b2e;
+    --color-slate-900: #222225;
+    --color-slate-950: #17171a;
+
+    /* برچسب «امروز»: هلویی برند با متن سرمه‌ای، نه زردِ هشدار */
+    --color-amber-200: #fde5c8;
+    --color-amber-900: #262261;
+
+    color-scheme: light;
+  }
+}

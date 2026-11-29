@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import "@/modules/appointments/theme.css";
 import { requireAuth } from "@/lib/auth";
 import { PanelLoadFailed, TodayAppointmentsView } from "@/modules/appointments/appointments-ui";
 import { loadPanelSnapshot } from "@/modules/appointments/queries";
