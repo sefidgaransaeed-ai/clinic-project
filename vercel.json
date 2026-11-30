@@ -8,6 +8,14 @@
     {
       "path": "/api/cron/expire-requests",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/survey-invites",
+      "schedule": "30 17 * * *"
+    },
+    {
+      "path": "/api/cron/survey-invites-morning",
+      "schedule": "30 5 * * *"
     }
   ]
 }

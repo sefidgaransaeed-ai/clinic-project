@@ -559,6 +559,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      survey_invites: {
+        Row: {
+          appointment_id: string;
+          id: string;
+          platform: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          appointment_id: string;
+          id?: string;
+          platform: string;
+          sent_at?: string;
+        };
+        Update: {
+          appointment_id?: string;
+          id?: string;
+          platform?: string;
+          sent_at?: string;
+        };
+        Relationships: [];
+      };
       surveys: {
         Row: {
           appointment_id: string;
@@ -657,6 +679,16 @@ export type Database = {
       clinic_weekday: { Args: { d: string }; Returns: number };
       create_survey_link: { Args: { p_appointment_id: string }; Returns: string };
       current_app_role: { Args: Record<PropertyKey, never>; Returns: string };
+      done_appointments_for_survey: {
+        Args: { p_days?: number };
+        Returns: {
+          appointment_id: string;
+          patient_name: string;
+          starts_at: string;
+          submitted_at: string | null;
+          token: string | null;
+        }[];
+      };
       done_appointments_without_survey: {
         Args: { p_days?: number };
         Returns: {
