@@ -65,17 +65,33 @@ export async function submitSurveyAnswer(token: string, score: number, comment: 
   }
 }
 
-export type LinkCandidate = { appointmentId: string; patientName: string; startsAt: string };
+export type LinkRow = {
+  appointmentId: string;
+  patientName: string;
+  startsAt: string;
+  /** توکن لینک اگر قبلاً ساخته شده؛ null یعنی هنوز لینکی ندارد */
+  token: string | null;
+  /** زمان ثبت نظر؛ پر یعنی این لینک پاسخ گرفته و بسته است */
+  submittedAt: string | null;
+};
 
-/** نوبت‌های انجام‌شدهٔ چند روز اخیر که هنوز لینک نظرسنجی ندارند، تازه‌ترین اول */
-export async function getLinkCandidates(days = 7): Promise<LinkCandidate[]> {
+/**
+ * همهٔ نوبت‌های انجام‌شدهٔ چند روز اخیر با وضعیت لینکشان، تازه‌ترین اول.
+ *
+ * چرا همه و نه فقط بدون‌لینک: در نسخهٔ قبلی بعد از ساختن لینک، نوبت از فهرست حذف
+ * می‌شد و کارت با لینکش می‌رفت؛ پزشک فرصت کپی نداشت. حالا ردیف می‌ماند و لینکش
+ * همیشه دیده می‌شود.
+ */
+export async function getSurveyLinkRows(days = 30): Promise<LinkRow[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("done_appointments_without_survey", { p_days: days });
+  const { data, error } = await supabase.rpc("done_appointments_for_survey", { p_days: days });
   if (error) throw new Error("فهرست نوبت‌های انجام‌شده از پایگاه داده خوانده نشد.");
   return (data ?? []).map((row) => ({
     appointmentId: row.appointment_id,
     patientName: row.patient_name,
     startsAt: row.starts_at,
+    token: row.token,
+    submittedAt: row.submitted_at,
   }));
 }
 
